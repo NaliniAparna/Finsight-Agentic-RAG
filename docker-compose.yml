@@ -1,0 +1,31 @@
+# Run FinSight AI locally:  docker compose up --build
+#   API:      http://localhost:8000/docs
+#   Web app:  http://localhost:8501
+# Needs: data_processed/ in this folder (copy it from the Drive project folder) and GEMINI_API_KEY in .env.
+services:
+  api:
+    build: .
+    environment:
+      FINSIGHT_MODE: api
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes:
+      - ./data_processed:/app/data_processed
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+  ui:
+    build: .
+    environment:
+      FINSIGHT_MODE: ui
+      FINSIGHT_API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
