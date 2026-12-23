@@ -1,0 +1,42 @@
+# FinSight AI settings.
+# Every tunable value lives here instead of being typed into the code.
+# Paths are relative to the project folder (the folder that holds this "config" folder).
+
+[paths]
+raw_dir = "data_raw"              # annual report PDFs go here
+processed_dir = "data_processed"  # pages.jsonl and chunks.jsonl are written here
+chroma_dir = "data_processed/chroma_db"   # Colab overrides this with FINSIGHT_CHROMA_DIR (local disk)
+documents_file = "config/documents.toml"
+
+[ingestion]
+min_page_chars = 100   # pages with fewer characters (covers, blank pages) are skipped
+chunk_size = 1000      # characters per chunk
+chunk_overlap = 200    # characters shared by neighbouring chunks
+min_chunk_chars = 0    # 0 keeps every chunk, as in the original project
+clean_text = true      # fix extraction problems before chunking (see ingestion/text_cleanup.py)
+
+[embeddings]
+model_name = "sentence-transformers/all-MiniLM-L6-v2"
+batch_size = 32
+normalize = true
+
+[vector_store]
+collection_name = "annual_reports"
+distance = "cosine"
+upsert_batch_size = 100
+
+[logging]
+level = "INFO"
+
+[agent]
+# Gemini models to try, best first. Each is tested with a one-line request and the first that answers is used;
+# the rest are fallbacks if its quota runs out. (22 Dec 2026: gemini-2.5-flash no longer accepts new users, and the
+# free tier hit its limit on 3.6 and 3.5 flash, so the flash-lite models are in the list too.)
+# On the project's free key only the flash-lite models had quota (Colab, 22 Dec 2026), so they come first; this also saves
+# about 40 s of test requests at start-up. Put the flash models first if your key has quota for them.
+models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3-flash-preview"]
+temperature = 0.0
+max_tool_calls = 6        # tool calls per question before the agent must answer with what it has
+max_check_retries = 1     # how often the agent may rewrite an answer that fails the citation check
+search_results = 5        # chunks returned by one search_reports call
+source_chars = 1200       # characters of each chunk shown to the model

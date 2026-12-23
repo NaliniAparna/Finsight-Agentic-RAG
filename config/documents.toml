@@ -1,0 +1,27 @@
+# The list of annual reports the project knows about.
+# To add a company: put its PDF in data_raw/ and add one [[documents]] block.
+# A document whose PDF is missing is reported and skipped; it does not stop the run.
+# Optional per document: inhibit_spaces = true  (for PDFs whose words come out split, like "Reven u e")
+#                        repair_lost_t = true   (for PDFs that drop t after r or t, like "repor" for "report")
+
+[[documents]]
+company = "Infosys"
+fiscal_year = "2024-25"
+file = "Infosys_Annual_Report_2024_25.pdf"
+
+[[documents]]
+company = "TCS"
+fiscal_year = "2024-25"
+file = "TCS_annual-report-2024-2025.pdf"
+inhibit_spaces = true   # Colab run 18 Dec 2026: split words 9.71 -> 0.0 per 1,000, no glued words
+
+[[documents]]
+company = "Wipro"
+fiscal_year = "2024-25"
+file = "Wipro-Annual-report-2024-2025.pdf"
+
+[[documents]]
+company = "HCLTech"
+fiscal_year = "2024-25"
+file = "HCL_Annual-Report-2024-25.pdf"
+repair_lost_t = true    # 22 Dec 2026: about 2,400 words like "repor", "commitee", "htps" on 235 of 423 pages
